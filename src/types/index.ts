@@ -1,21 +1,37 @@
-export type Priority = 'low' | 'medium' | 'high'
-export type TaskStatus = 'todo' | 'in-progress' | 'done'
+import { Task, TaskPriority, TaskFormData, DateRangeFilter, ThemeMode } from './task'
+import { FilterState, FilterActions } from './filter'
 
-export interface Task {
-  id: string
-  title: string
-  description?: string
-  priority: Priority
-  status: TaskStatus
-  dueDate?: Date
-  tags: string[]
-  createdAt: Date
-  updatedAt: Date
+export type {
+  Task,
+  TaskPriority,
+  TaskFormData,
+  DateRangeFilter,
+  ThemeMode,
+  FilterState,
+  FilterActions,
 }
 
-export interface FilterOptions {
-  status?: TaskStatus
-  priority?: Priority
-  tags?: string[]
-  search?: string
+export interface UIState {
+  theme: ThemeMode
+  activeView: 'list' | 'grid'
+  sidebarOpen: boolean
+  modalOpen: boolean
+  modalType?: 'add' | 'edit' | 'settings'
+  editingTaskId?: string
+}
+
+export interface AppState {
+  tasks: Task[]
+  tags: string[]
+  filters: FilterState
+  ui: UIState
+}
+
+export interface TaskActions {
+  addTask: (taskData: TaskFormData) => void
+  updateTask: (taskId: string, updates: Partial<Task>) => void
+  deleteTask: (taskId: string) => void
+  toggleTaskCompletion: (taskId: string) => void
+  setTasks: (tasks: Task[]) => void
+  setTags: (tags: string[]) => void
 }
