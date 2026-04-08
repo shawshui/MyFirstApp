@@ -6,6 +6,13 @@ import { TagFilter } from './TagFilter'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
+import { cn } from '@/utils/cn'
+
+const dateRangeOptions: { value: DateRangeFilter; label: string; icon: React.ReactNode }[] = [
+  { value: 'today', label: 'Today', icon: <Calendar className="h-4 w-4" /> },
+  { value: 'upcoming', label: 'Upcoming', icon: <Calendar className="h-4 w-4" /> },
+  { value: 'overdue', label: 'Overdue', icon: <Calendar className="h-4 w-4" /> },
+]
 
 interface FilterBarProps {
   filters: {
@@ -34,12 +41,6 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   onShowCompletedChange,
   onClearFilters,
 }) => {
-  const dateRangeOptions: { value: DateRangeFilter; label: string; icon: React.ReactNode }[] = [
-    { value: 'today', label: 'Today', icon: <Calendar className="h-4 w-4" /> },
-    { value: 'upcoming', label: 'Upcoming', icon: <Calendar className="h-4 w-4" /> },
-    { value: 'overdue', label: 'Overdue', icon: <Calendar className="h-4 w-4" /> },
-  ]
-
   const hasActiveFilters =
     filters.priority ||
     filters.tag ||
@@ -71,6 +72,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             value={filters.searchQuery || ''}
             onChange={(e) => onSearchChange(e.target.value || undefined)}
             className="pl-10"
+            aria-label="Search tasks"
           />
         </div>
       </div>
@@ -90,6 +92,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               type="button"
               onClick={() => onDateRangeChange(undefined)}
               className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400"
+              aria-label="Clear date range filter"
             >
               Clear
             </button>
@@ -103,11 +106,13 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               onClick={() =>
                 onDateRangeChange(filters.dateRange === option.value ? undefined : option.value)
               }
-              className={`flex items-center gap-2 rounded-lg border px-4 py-2 ${
+              className={cn(
+                'flex items-center gap-2 rounded-lg border px-4 py-2',
                 filters.dateRange === option.value
                   ? 'border-blue-500 bg-blue-50 text-blue-700 dark:border-blue-400 dark:bg-blue-900/30 dark:text-blue-300'
                   : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
-              }`}
+              )}
+              aria-label={`${filters.dateRange === option.value ? 'Remove' : 'Filter by'} ${option.label.toLowerCase()} tasks`}
             >
               {option.icon}
               {option.label}
@@ -127,17 +132,21 @@ export const FilterBar: React.FC<FilterBarProps> = ({
         <button
           type="button"
           onClick={() => onShowCompletedChange(!filters.showCompleted)}
-          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+          className={cn(
+            'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
             filters.showCompleted !== false ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'
-          }`}
+          )}
+          role="switch"
+          aria-checked={filters.showCompleted !== false}
           aria-label={
             filters.showCompleted !== false ? 'Hide completed tasks' : 'Show completed tasks'
           }
         >
           <span
-            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+            className={cn(
+              'inline-block h-4 w-4 transform rounded-full bg-white transition-transform',
               filters.showCompleted !== false ? 'translate-x-6' : 'translate-x-1'
-            }`}
+            )}
           />
         </button>
       </div>
@@ -156,7 +165,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                   type="button"
                   onClick={() => onPriorityChange(undefined)}
                   className="ml-1 hover:text-red-600"
-                  aria-label={`Remove ${filters.priority} filter`}
+                  aria-label={`Remove ${filters.priority} priority filter`}
                 >
                   <X className="h-3 w-3" />
                 </button>
@@ -169,7 +178,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                   type="button"
                   onClick={() => onTagChange(undefined)}
                   className="ml-1 hover:text-red-600"
-                  aria-label={`Remove ${filters.tag} filter`}
+                  aria-label={`Remove ${filters.tag} tag filter`}
                 >
                   <X className="h-3 w-3" />
                 </button>
@@ -182,7 +191,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                   type="button"
                   onClick={() => onDateRangeChange(undefined)}
                   className="ml-1 hover:text-red-600"
-                  aria-label={`Remove ${filters.dateRange} filter`}
+                  aria-label={`Remove ${filters.dateRange} date range filter`}
                 >
                   <X className="h-3 w-3" />
                 </button>
@@ -195,7 +204,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                   type="button"
                   onClick={() => onSearchChange(undefined)}
                   className="ml-1 hover:text-red-600"
-                  aria-label={`Remove search filter`}
+                  aria-label="Remove search filter"
                 >
                   <X className="h-3 w-3" />
                 </button>
