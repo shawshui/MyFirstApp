@@ -1,43 +1,35 @@
 import React, { useState } from 'react'
-import { Plus, X, Tag as TagIcon } from 'lucide-react'
+import { Calendar, Tag, Plus, X } from 'lucide-react'
 import { TaskFormData, TaskPriority } from '@/types'
-import { cn } from '@/utils/cn'
 import { validateTask } from '@/utils/validation'
 import { getDateOptions } from '@/utils/dateUtils'
-import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
-import { Modal } from '@/components/ui/Modal'
+import { Button } from '@/components/ui/Button'
+import { Badge } from '@/components/ui/Badge'
 
 interface TaskFormProps {
-  initialData?: Partial<TaskFormData>
-  onSubmit: (data: TaskFormData) => void
+  initialData?: TaskFormData
+  onSubmit: (taskData: TaskFormData) => void
   onCancel: () => void
-  isOpen: boolean
-  title?: string
-  submitLabel?: string
+  existingTags: string[]
 }
 
-const priorityOptions: { value: TaskPriority; label: string; color: string }[] = [
-  { value: 'high', label: 'High', color: 'bg-red-500' },
-  { value: 'medium', label: 'Medium', color: 'bg-yellow-500' },
-  { value: 'low', label: 'Low', color: 'bg-green-500' },
-]
-
-export const TaskForm = ({
-  initialData = {},
+export const TaskForm: React.FC<TaskFormProps> = ({
+  initialData,
   onSubmit,
   onCancel,
-  isOpen,
-  title = 'Create Task',
-  submitLabel = 'Create Task',
-}: TaskFormProps) => {
-  const [formData, setFormData] = useState<TaskFormData>({
-    title: initialData.title || '',
-    description: initialData.description || '',
-    priority: initialData.priority || 'medium',
-    tags: initialData.tags || [],
-    dueDate: initialData.dueDate || '',
-  })
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  existingTags,
+}) => {
+  const [formData, setFormData] = useState<TaskFormData>(
+    initialData || {
+      title: '',
+      description: '',
+      priority: 'medium',
+      tags: [],
+      dueDate: '',
+    }
+  )
 
   const [tagInput, setTagInput] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -45,35 +37,27 @@ export const TaskForm = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    const validationResult = validateTask(formData)
 
-    if (!validationResult.isValid) {
-      setErrors(validationResult.errors)
+    const validation = validateTask(formData)
+    if (!validation.isValid) {
+      setErrors(validation.errors)
       return
     }
 
-    setErrors({})
     onSubmit(formData)
   }
 
-  const handleInputChange = (field: keyof TaskFormData, value: string) => {
+  const handleChange = (field: keyof TaskFormData, value: string | TaskPriority) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: '' }))
     }
   }
 
-  const handlePriorityChange = (priority: TaskPriority) => {
-    setFormData((prev) => ({ ...prev, priority }))
-  }
-
   const handleAddTag = () => {
     const trimmedTag = tagInput.trim()
-    if (trimmedTag && !formData.tags.includes(trimmedTag)) {
-      setFormData((prev) => ({
-        ...prev,
-        tags: [...prev.tags, trimmedTag],
-      }))
+    if (trimmedTag && !formData.tags.includes(trimmedTag) && formData.tags.length < 5) {
+      setFormData((prev) => ({ ...prev, tags: [...prev.tags, trimmedTag] }))
       setTagInput('')
     }
   }
@@ -85,185 +69,153 @@ export const TaskForm = ({
     }))
   }
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && tagInput.trim()) {
-      e.preventDefault()
-      handleAddTag()
-    }
-  }
-
-  const handleQuickDateSelect = (date: string) => {
-    setFormData((prev) => ({ ...prev, dueDate: date }))
-  }
+  const priorityOptions: { value: TaskPriority; label: string; color: string }[] = [
+    { value: 'low', label: 'Low', color: 'bg-green-100 text-green-800' },
+    { value: 'medium', label: 'Medium', color: 'bg-yellow-100 text-yellow-800' },
+    { value: 'high', label: 'High', color: 'bg-red-100 text-red-800' },
+  ]
 
   return (
-    <Modal isOpen={isOpen} onClose={onCancel} title={title}>
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="space-y-4">
-          <div>
-            <label
-              htmlFor="title"
-              className="mb-2 block text-sm font-medium text-gray-900 dark:text-gray-100"
-            >
-              Title *
-            </label>
-            <Input
-              id="title"
-              value={formData.title}
-              onChange={(e) => handleInputChange('title', e.target.value)}
-              placeholder="What needs to be done?"
-              className={cn(errors.title && 'border-red-500')}
-              autoFocus
-            />
-            {errors.title && <p className="mt-1 text-sm text-red-600">{errors.title}</p>}
-          </div>
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <Input
+        label="Title"
+        value={formData.title}
+        onChange={(e) => handleChange('title', e.target.value)}
+        error={errors.title}
+        placeholder="What needs to be done?"
+        autoFocus
+        required
+      />
 
-          <div>
-            <label
-              htmlFor="description"
-              className="mb-2 block text-sm font-medium text-gray-900 dark:text-gray-100"
-            >
-              Description
-            </label>
-            <textarea
-              id="description"
-              value={formData.description}
-              onChange={(e) => handleInputChange('description', e.target.value)}
-              placeholder="Add details, notes, or instructions..."
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
-              rows={3}
-            />
-          </div>
+      <div>
+        <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
+          Description (optional)
+        </label>
+        <textarea
+          value={formData.description}
+          onChange={(e) => handleChange('description', e.target.value)}
+          className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 placeholder:text-gray-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 dark:placeholder:text-gray-400"
+          placeholder="Add more details..."
+          rows={3}
+        />
+        {errors.description && (
+          <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.description}</p>
+        )}
+      </div>
 
-          <div>
-            <label className="mb-2 block text-sm font-medium text-gray-900 dark:text-gray-100">
-              Priority
-            </label>
-            <div className="flex gap-2">
-              {priorityOptions.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  onClick={() => handlePriorityChange(option.value)}
-                  className={cn(
-                    'flex-1 rounded-lg border px-3 py-2 text-sm font-medium transition-colors',
-                    formData.priority === option.value
-                      ? 'border-blue-500 bg-blue-50 text-blue-700 dark:border-blue-400 dark:bg-blue-900/30 dark:text-blue-300'
-                      : 'border-gray-300 text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800'
-                  )}
-                >
-                  <div className="flex items-center justify-center gap-2">
-                    <div className={cn('h-2 w-2 rounded-full', option.color)} />
-                    {option.label}
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label
-              htmlFor="dueDate"
-              className="mb-2 block text-sm font-medium text-gray-900 dark:text-gray-100"
+      <div>
+        <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+          Priority
+        </label>
+        <div className="flex gap-2">
+          {priorityOptions.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => handleChange('priority', option.value)}
+              className={`flex-1 rounded-lg border px-4 py-2 text-center transition-colors ${
+                formData.priority === option.value
+                  ? `${option.color} border-transparent`
+                  : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+              }`}
             >
-              Due Date
-            </label>
-            <Input
-              id="dueDate"
-              type="date"
-              value={formData.dueDate}
-              onChange={(e) => handleInputChange('dueDate', e.target.value)}
-              min={new Date().toISOString().split('T')[0]}
-              className="w-full"
-            />
-            <div className="mt-2 flex flex-wrap gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => handleQuickDateSelect(dateOptions.today)}
-              >
-                Today
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => handleQuickDateSelect(dateOptions.tomorrow)}
-              >
-                Tomorrow
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => handleQuickDateSelect(dateOptions.nextWeek)}
-              >
-                Next Week
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => handleInputChange('dueDate', '')}
-              >
-                Clear
-              </Button>
-            </div>
-          </div>
-
-          <div>
-            <label
-              htmlFor="tags"
-              className="mb-2 block text-sm font-medium text-gray-900 dark:text-gray-100"
-            >
-              Tags
-            </label>
-            <div className="flex gap-2">
-              <div className="flex-1">
-                <Input
-                  id="tags"
-                  value={tagInput}
-                  onChange={(e) => setTagInput(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  placeholder="Add a tag and press Enter"
-                  icon={<TagIcon className="h-4 w-4 text-gray-400" />}
-                />
-              </div>
-              <Button type="button" variant="outline" onClick={handleAddTag}>
-                <Plus className="h-4 w-4" />
-              </Button>
-            </div>
-            {formData.tags.length > 0 && (
-              <div className="mt-2 flex flex-wrap gap-2">
-                {formData.tags.map((tag) => (
-                  <div
-                    key={tag}
-                    className="flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-sm text-blue-800 dark:bg-blue-900/30 dark:text-blue-300"
-                  >
-                    <span>{tag}</span>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveTag(tag)}
-                      className="ml-1 rounded-full p-0.5 hover:bg-blue-200 dark:hover:bg-blue-800"
-                      aria-label={`Remove tag ${tag}`}
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+              {option.label}
+            </button>
+          ))}
         </div>
+      </div>
 
-        <div className="flex justify-end gap-3">
-          <Button type="button" variant="outline" onClick={onCancel}>
-            Cancel
+      <div>
+        <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+          Tags
+        </label>
+        <div className="mb-2 flex flex-wrap gap-2">
+          {formData.tags.map((tag) => (
+            <Badge key={tag} variant="default" className="flex items-center gap-1">
+              <Tag className="h-3 w-3" />
+              {tag}
+              <button
+                type="button"
+                onClick={() => handleRemoveTag(tag)}
+                className="ml-1 hover:text-red-600"
+                aria-label={`Remove ${tag} tag`}
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </Badge>
+          ))}
+        </div>
+        <div className="flex gap-2">
+          <Input
+            value={tagInput}
+            onChange={(e) => setTagInput(e.target.value)}
+            placeholder="Add a tag..."
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault()
+                handleAddTag()
+              }
+            }}
+          />
+          <Button type="button" onClick={handleAddTag} disabled={!tagInput.trim()}>
+            <Plus className="h-4 w-4" />
           </Button>
-          <Button type="submit">{submitLabel}</Button>
         </div>
-      </form>
-    </Modal>
+        {errors.tags && (
+          <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.tags}</p>
+        )}
+      </div>
+
+      <div>
+        <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+          Due Date (optional)
+        </label>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => handleChange('dueDate', dateOptions.today)}
+            className={`flex items-center gap-2 rounded-lg border px-4 py-2 ${
+              formData.dueDate === dateOptions.today
+                ? 'border-blue-500 bg-blue-50 text-blue-700 dark:border-blue-400 dark:bg-blue-900/30 dark:text-blue-300'
+                : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+            }`}
+          >
+            <Calendar className="h-4 w-4" />
+            Today
+          </button>
+          <button
+            type="button"
+            onClick={() => handleChange('dueDate', dateOptions.tomorrow)}
+            className={`flex items-center gap-2 rounded-lg border px-4 py-2 ${
+              formData.dueDate === dateOptions.tomorrow
+                ? 'border-blue-500 bg-blue-50 text-blue-700 dark:border-blue-400 dark:bg-blue-900/30 dark:text-blue-300'
+                : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+            }`}
+          >
+            <Calendar className="h-4 w-4" />
+            Tomorrow
+          </button>
+          <Input
+            type="date"
+            value={formData.dueDate || ''}
+            onChange={(e) => handleChange('dueDate', e.target.value)}
+            className="flex-1"
+            min={new Date().toISOString().split('T')[0]}
+          />
+        </div>
+        {errors.dueDate && (
+          <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.dueDate}</p>
+        )}
+      </div>
+
+      <div className="flex justify-end gap-3">
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button type="submit" variant="primary">
+          {initialData ? 'Update Task' : 'Add Task'}
+        </Button>
+      </div>
+    </form>
   )
 }

@@ -1,42 +1,48 @@
 import React from 'react'
 import { Task } from '@/types'
+import { filterTasks, sortTasks } from '@/utils/taskHelpers'
 import { TaskCard } from './TaskCard'
 import { EmptyState } from './EmptyState'
 
 interface TaskListProps {
   tasks: Task[]
-  onToggleComplete: (taskId: string) => void
+  filters: {
+    priority?: string
+    tag?: string
+    dateRange?: string
+    searchQuery?: string
+    showCompleted?: boolean
+  }
+  onToggleCompletion: (taskId: string) => void
   onEdit: (taskId: string) => void
   onDelete: (taskId: string) => void
-  emptyStateMessage?: string
-  className?: string
 }
 
-export const TaskList = ({
+export const TaskList: React.FC<TaskListProps> = ({
   tasks,
-  onToggleComplete,
+  filters,
+  onToggleCompletion,
   onEdit,
   onDelete,
-  emptyStateMessage = 'No tasks found',
-  className,
-}: TaskListProps) => {
-  if (tasks.length === 0) {
-    return <EmptyState message={emptyStateMessage} />
+}) => {
+  const filteredTasks = filterTasks(tasks, filters)
+  const sortedTasks = sortTasks(filteredTasks)
+
+  if (sortedTasks.length === 0) {
+    return <EmptyState hasFilters={Object.values(filters).some(Boolean)} />
   }
 
   return (
-    <div className={className}>
-      <div className="space-y-3">
-        {tasks.map((task) => (
-          <TaskCard
-            key={task.id}
-            task={task}
-            onToggleComplete={onToggleComplete}
-            onEdit={onEdit}
-            onDelete={onDelete}
-          />
-        ))}
-      </div>
+    <div className="space-y-4">
+      {sortedTasks.map((task) => (
+        <TaskCard
+          key={task.id}
+          task={task}
+          onToggleCompletion={onToggleCompletion}
+          onEdit={onEdit}
+          onDelete={onDelete}
+        />
+      ))}
     </div>
   )
 }
