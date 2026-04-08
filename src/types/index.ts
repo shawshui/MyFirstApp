@@ -1,5 +1,6 @@
 import { Task, TaskPriority, TaskFormData, DateRangeFilter, ThemeMode } from './task'
 import { FilterState, FilterActions } from './filter'
+import React from 'react'
 
 export type {
   Task,
@@ -32,6 +33,7 @@ export interface TaskActions {
   updateTask: (taskId: string, updates: Partial<Task>) => void
   deleteTask: (taskId: string) => void
   toggleTaskCompletion: (taskId: string) => void
-  setTasks: (tasks: Task[]) => void
-  setTags: (tags: string[]) => void
+  clearCompletedTasks: () => void
+  setTasks: React.Dispatch<React.SetStateAction<Task[]>>
+  setTags: React.Dispatch<React.SetStateAction<string[]>>
 }

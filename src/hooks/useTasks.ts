@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef, useEffect } from 'react'
 import { Task, TaskFormData } from '@/types'
 import { createTask } from '@/utils/taskHelpers'
 import { loadTasks, saveTasks, loadTags, saveTags } from '@/utils/storage'
@@ -7,11 +7,22 @@ export function useTasks() {
   const [tasks, setTasks] = useState<Task[]>(() => loadTasks())
   const [tags, setTags] = useState<string[]>(() => loadTags())
 
-  // Save to localStorage whenever tasks or tags change
-  const saveToStorage = useCallback((newTasks: Task[], newTags: string[]) => {
-    saveTasks(newTasks)
-    saveTags(newTags)
-  }, [])
+  // Refs to track previous values for optimization
+  const prevTasksRef = useRef<Task[]>(tasks)
+  const prevTagsRef = useRef<string[]>(tags)
+
+  // Save to localStorage only when tasks or tags actually change
+  useEffect(() => {
+    if (tasks !== prevTasksRef.current) {
+      saveTasks(tasks)
+      prevTasksRef.current = tasks
+    }
+
+    if (tags !== prevTagsRef.current) {
+      saveTags(tags)
+      prevTagsRef.current = tags
+    }
+  }, [tasks, tags])
 
   const addTask = useCallback(
     (taskData: TaskFormData) => {
@@ -23,28 +34,24 @@ export function useTasks() {
 
       setTasks(newTasks)
       setTags(newTags)
-      saveToStorage(newTasks, newTags)
     },
-    [tasks, tags, saveToStorage]
+    [tasks, tags]
   )
 
   const updateTask = useCallback(
     (taskId: string, updates: Partial<Task>) => {
       const newTasks = tasks.map((task) => (task.id === taskId ? { ...task, ...updates } : task))
-
       setTasks(newTasks)
-      saveToStorage(newTasks, tags)
     },
-    [tasks, tags, saveToStorage]
+    [tasks]
   )
 
   const deleteTask = useCallback(
     (taskId: string) => {
       const newTasks = tasks.filter((task) => task.id !== taskId)
       setTasks(newTasks)
-      saveToStorage(newTasks, tags)
     },
-    [tasks, tags, saveToStorage]
+    [tasks]
   )
 
   const toggleTaskCompletion = useCallback(
@@ -62,16 +69,14 @@ export function useTasks() {
       })
 
       setTasks(newTasks)
-      saveToStorage(newTasks, tags)
     },
-    [tasks, tags, saveToStorage]
+    [tasks]
   )
 
   const clearCompletedTasks = useCallback(() => {
     const newTasks = tasks.filter((task) => !task.completed)
     setTasks(newTasks)
-    saveToStorage(newTasks, tags)
-  }, [tasks, tags, saveToStorage])
+  }, [tasks])
 
   return {
     tasks,
