@@ -10,6 +10,8 @@ describe('taskHelpers', () => {
     })
 
     expect(task.id).toBeDefined()
+    expect(typeof task.id).toBe('string')
+    expect(task.id.length).toBeGreaterThan(0)
     expect(task.title).toBe('Test task')
     expect(task.priority).toBe('medium')
     expect(task.tags).toEqual(['work'])

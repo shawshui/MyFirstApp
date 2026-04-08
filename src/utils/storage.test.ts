@@ -13,9 +13,12 @@ import { Task } from '@/types'
 
 describe('storage', () => {
   let mockLocalStorage: { [key: string]: string }
+  let consoleErrorSpy: ReturnType<typeof vi.spyOn>
 
   beforeEach(() => {
     mockLocalStorage = {}
+    // Mock console.error to avoid test noise
+    consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
 
     // Mock localStorage
     vi.stubGlobal('localStorage', {
@@ -34,6 +37,7 @@ describe('storage', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals()
+    consoleErrorSpy.mockRestore()
   })
 
   describe('STORAGE_KEYS', () => {
@@ -71,6 +75,10 @@ describe('storage', () => {
     it('returns empty array on parse error', () => {
       mockLocalStorage[STORAGE_KEYS.TASKS] = 'invalid json'
       expect(loadTasks()).toEqual([])
+      expect(console.error).toHaveBeenCalledWith(
+        'Failed to load tasks from localStorage:',
+        expect.any(Error)
+      )
     })
   })
 
@@ -100,6 +108,10 @@ describe('storage', () => {
 
       const tasks: Task[] = []
       expect(() => saveTasks(tasks)).not.toThrow()
+      expect(console.error).toHaveBeenCalledWith(
+        'Failed to save tasks to localStorage:',
+        expect.any(Error)
+      )
     })
   })
 
