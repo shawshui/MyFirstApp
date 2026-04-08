@@ -87,4 +87,12 @@ describe('taskHelpers', () => {
     expect(stats.completed).toBe(1)
     expect(stats.completionRate).toBe(50)
   })
+
+  it('handles null/undefined tasks in filterTasks', () => {
+    // @ts-expect-error testing null case
+    expect(filterTasks(null, {})).toEqual([])
+    // @ts-expect-error testing undefined case
+    expect(filterTasks(undefined, {})).toEqual([])
+    expect(filterTasks([], {})).toEqual([])
+  })
 })

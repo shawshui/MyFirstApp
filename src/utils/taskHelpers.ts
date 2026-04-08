@@ -1,5 +1,6 @@
 import { Task, TaskPriority, DateRangeFilter } from '@/types'
 import { isToday, isPast, isFuture, parseISO } from 'date-fns'
+import { nanoid } from 'nanoid'
 
 export const createTask = (taskData: {
   title: string
@@ -10,7 +11,7 @@ export const createTask = (taskData: {
 }): Task => {
   const now = new Date().toISOString()
   return {
-    id: crypto.randomUUID(),
+    id: nanoid(),
     title: taskData.title,
     description: taskData.description,
     completed: false,
@@ -31,6 +32,8 @@ export const filterTasks = (
     showCompleted?: boolean
   }
 ): Task[] => {
+  if (!tasks) return []
+
   return tasks.filter((task) => {
     // Filter by completion
     if (filters.showCompleted === false && task.completed) return false

@@ -1,6 +1,6 @@
 import { Task } from '@/types'
 
-const STORAGE_KEYS = {
+export const STORAGE_KEYS = {
   TASKS: 'taskflow_tasks_v1',
   TAGS: 'taskflow_tags_v1',
   SETTINGS: 'taskflow_settings_v1',

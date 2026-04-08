@@ -34,6 +34,15 @@ export const validateTask = (
     const dueDate = new Date(taskData.dueDate)
     if (isNaN(dueDate.getTime())) {
       errors.dueDate = 'Invalid date format'
+    } else {
+      // Compare dates without time to avoid timezone issues
+      const today = new Date()
+      today.setHours(0, 0, 0, 0)
+      dueDate.setHours(0, 0, 0, 0)
+
+      if (dueDate < today) {
+        errors.dueDate = 'Due date cannot be in the past'
+      }
     }
   }
 
