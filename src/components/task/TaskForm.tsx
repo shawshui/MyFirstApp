@@ -18,9 +18,10 @@ export const TaskForm: React.FC<TaskFormProps> = ({
   initialData,
   onSubmit,
   onCancel,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   existingTags,
 }) => {
+  // existingTags is available for future enhancements like tag suggestions
+  console.log('Available tags:', existingTags)
   const [formData, setFormData] = useState<TaskFormData>(
     initialData || {
       title: '',

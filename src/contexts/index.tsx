@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react'
+import { ReactNode } from 'react'
 import { TaskProvider } from './TaskContext'
 import { FilterProvider } from './FilterContext'
 import { ThemeProvider } from './ThemeContext'

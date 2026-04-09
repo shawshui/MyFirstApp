@@ -1,4 +1,4 @@
-import React, { createContext, useContext, ReactNode } from 'react'
+import { createContext, useContext, ReactNode } from 'react'
 import { FilterState } from '@/types'
 import { useFilters } from '@/hooks/useFilters'
 

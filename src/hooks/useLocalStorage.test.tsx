@@ -55,7 +55,8 @@ describe('useLocalStorage', () => {
 
   it('handles errors when reading from localStorage', () => {
     const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+    const originalGetItem = window.localStorage.getItem
+    window.localStorage.getItem = vi.fn(() => {
       throw new Error('Read error')
     })
 
@@ -63,12 +64,14 @@ describe('useLocalStorage', () => {
     expect(result.current[0]).toBe('initial')
     expect(consoleWarnSpy).toHaveBeenCalled()
 
+    window.localStorage.getItem = originalGetItem
     consoleWarnSpy.mockRestore()
   })
 
   it('handles errors when writing to localStorage', () => {
     const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    const originalSetItem = window.localStorage.setItem
+    window.localStorage.setItem = vi.fn(() => {
       throw new Error('Write error')
     })
 
@@ -81,6 +84,7 @@ describe('useLocalStorage', () => {
     expect(result.current[0]).toBe('new-value')
     expect(consoleWarnSpy).toHaveBeenCalled()
 
+    window.localStorage.setItem = originalSetItem
     consoleWarnSpy.mockRestore()
   })
 })

@@ -1,5 +1,5 @@
 import React from 'react'
-import { Task } from '@/types'
+import { Task, TaskPriority, DateRangeFilter } from '@/types'
 import { filterTasks, sortTasks } from '@/utils/taskHelpers'
 import { TaskCard } from './TaskCard'
 import { EmptyState } from './EmptyState'
@@ -7,9 +7,9 @@ import { EmptyState } from './EmptyState'
 interface TaskListProps {
   tasks: Task[]
   filters: {
-    priority?: string
+    priority?: TaskPriority
     tag?: string
-    dateRange?: string
+    dateRange?: DateRangeFilter
     searchQuery?: string
     showCompleted?: boolean
   }

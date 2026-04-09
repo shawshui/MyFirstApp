@@ -3,9 +3,7 @@ import { renderHook, act } from '@testing-library/react'
 import { useTheme } from './useTheme'
 
 // Mock must be hoisted - use vi.hoisted to define the mock before the mock statement
-// @ts-expect-error - vi.hoisted is not in TypeScript definitions
 const mockUseLocalStorage = vi.hoisted(() => vi.fn())
-// @ts-expect-error - vi.hoisted is not in TypeScript definitions
 const mockSetTheme = vi.hoisted(() => vi.fn())
 
 vi.mock('./useLocalStorage', () => ({

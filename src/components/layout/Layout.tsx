@@ -10,15 +10,13 @@ interface LayoutProps {
 
 export const Layout: React.FC<LayoutProps> = ({ children, onAddTask }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [settingsOpen, setSettingsOpen] = useState(false)
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header
         onAddTask={onAddTask}
         onMenuClick={() => setSidebarOpen(true)}
-        onSettingsClick={() => setSettingsOpen(true)}
+        onSettingsClick={() => {}}
       />
 
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
