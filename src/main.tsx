@@ -1,10 +1,24 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import App from './App.tsx'
-import './styles/index.css'
+import { AppProvider } from '@/contexts'
+import App from './App'
+import './styles/globals.css'
+
+// Initialize theme class before rendering
+const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+const savedTheme = localStorage.getItem('theme')
+const theme = savedTheme ? JSON.parse(savedTheme) : 'system'
+
+if (theme === 'dark' || (theme === 'system' && prefersDark)) {
+  document.documentElement.classList.add('dark')
+} else {
+  document.documentElement.classList.remove('dark')
+}
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <App />
+    <AppProvider>
+      <App />
+    </AppProvider>
   </React.StrictMode>
 )
